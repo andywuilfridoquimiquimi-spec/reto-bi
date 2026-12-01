@@ -1,0 +1,49 @@
+# Levanta todo con:  docker compose up --build
+# Dashboard: http://localhost:8080   ·   API (docs): http://localhost:8000/docs
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres            # el respaldo asigna las tablas al usuario "postgres"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en el archivo .env}
+      POSTGRES_DB: ${POSTGRES_DB:-reto_etl}
+      DASHBOARD_DB_USER: ${DASHBOARD_DB_USER:-dashboard}
+      DASHBOARD_DB_PASSWORD: ${DASHBOARD_DB_PASSWORD:?Defina DASHBOARD_DB_PASSWORD en el archivo .env}
+    volumes:
+      # Se ejecutan en orden alfabético solo la primera vez que se crea el volumen
+      - ./database/datos.sql:/docker-entrypoint-initdb.d/01_datos.sql:ro
+      - ./database/ajustes_dashboard.sql:/docker-entrypoint-initdb.d/02_ajustes_dashboard.sql:ro
+      - ./database/03_rol_lectura.sh:/docker-entrypoint-initdb.d/03_rol_lectura.sh:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5434:5432"      # opcional: para conectar pgAdmin a esta base (host localhost, puerto 5434)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-reto_etl}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${POSTGRES_DB:-reto_etl}
+      DB_USER: ${DASHBOARD_DB_USER:-dashboard}      # rol de SOLO LECTURA
+      DB_PASSWORD: ${DASHBOARD_DB_PASSWORD}
+      CORS_ORIGINS: http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
