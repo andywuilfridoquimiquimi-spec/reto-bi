@@ -3,8 +3,8 @@
 Aplicación web de inteligencia de negocios que convierte los resultados del **Reto ETL** (GitHub Topics + API de PyPI → PostgreSQL) en una herramienta interactiva para **detectar situaciones, comprender resultados y orientar una decisión** sin ejecutar notebooks ni escribir SQL.
 
 - **Autor/a:** ANDY WILFRIDO QUIMI QUIMI · UPSE
-- **Video de demostración:** _(enlace pendiente)_
-- **Repositorio:** _(enlace pendiente)_
+- **Video de demostración: .....
+- **Repositorio:** https://github.com/andywuilfridoquimiquimi-spec/reto-bi/edit/main/README.md
 
 ![Vista general](screenshots/01_vista_general.png)
 
